@@ -333,17 +333,25 @@ export function SwapFeature({
               {slippageError === undefined ? `${(slippageBps / 100).toFixed(2)}%` : 'Settings'}
             </span>
           </button>
-          <span className="pill accent" translate="no">
-            {txFlow.isBusy ? 'Transaction Active' : 'V4SwapRouter'}
+          <span
+            className={`pill ${
+              !loaded ? '' : hook.isVaultInRange ? 'success' : 'danger'
+            }`}
+            data-testid="swap-range-pill"
+          >
+            {!loaded
+              ? 'Syncing…'
+              : hook.isVaultInRange
+                ? `In Range · ${(hook.hookFeeBps / 100).toFixed(2)}% Hook Fee`
+                : 'Out of Range · 0% Hook Fee'}
           </span>
         </div>
       </div>
 
       <p className="feature-description" style={{ marginBottom: 0 }}>
-        Trade <span translate="no">{vault.symbol0}</span> and{' '}
-        <span translate="no">{vault.symbol1}</span> via{' '}
-        <span translate="no">V4SwapRouter</span> using direct ERC-20 approval (no{' '}
-        <span translate="no">Permit2</span> required).
+        Swap <span translate="no">{vault.symbol0}</span> and{' '}
+        <span translate="no">{vault.symbol1}</span> directly in the{' '}
+        <span translate="no">CuratorHook</span> pool.
       </p>
 
       <div
@@ -727,11 +735,6 @@ export function SwapFeature({
       {/* Quote & Fee Summary */}
       <div className="summary-box" data-testid="swap-quote-summary">
         <div className="summary-row">
-          <span className="summary-key">Quote Basis</span>
-          <span className="summary-val">Single-range spot estimate</span>
-        </div>
-
-        <div className="summary-row">
           <span className="summary-key">Pool Spot Price</span>
           <span className="summary-val num" translate="no">
             {loaded
@@ -765,7 +768,7 @@ export function SwapFeature({
                   : ''
               }`
             ) : (
-              '0% hook fee (vault out of range)'
+              '0% (vault out of range)'
             )}
           </span>
         </div>
@@ -797,17 +800,6 @@ export function SwapFeature({
             </div>
           </>
         )}
-
-        <div className="summary-row">
-          <span className="summary-key">
-            <span translate="no">V4SwapRouter</span> Allowance
-          </span>
-          <span className="summary-val num" translate="no">
-            {wallet.isConnected
-              ? `${formatTokenAmount(inAllowance, 18, 4)} ${inSymbol}`
-              : 'Connect wallet'}
-          </span>
-        </div>
       </div>
 
       {needsApproval && (
@@ -815,8 +807,7 @@ export function SwapFeature({
           <li className="step-item active">
             <span className="step-badge num">1</span>
             <span>
-              Approve <span translate="no">{inSymbol}</span> directly to{' '}
-              <span translate="no">V4SwapRouter</span> (not <span translate="no">Permit2</span>)
+              Approve <span translate="no">{inSymbol}</span>
             </span>
           </li>
           <li className="step-item">
