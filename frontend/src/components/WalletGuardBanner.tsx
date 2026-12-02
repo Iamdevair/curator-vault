@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AlertTriangle, Fuel, WifiOff } from 'lucide-react';
-import { SEPOLIA_CHAIN_ID } from '../contracts';
+import { SEPOLIA_CHAIN_ID, SEPOLIA_ETH_FAUCET_URL } from '../contracts';
 import type { ProtocolState, RouteTab, WalletState } from '../types';
 
 export interface WalletGuardBannerProps {
@@ -104,11 +104,20 @@ export function WalletGuardBanner({
           <div className="banner-copy">
             <Fuel size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              Your wallet has <span className="num">0</span> Sepolia ETH for gas. Acquire testnet
-              ETH before sending transactions.
+              Your wallet has <span className="num">0</span> Sepolia ETH for gas. Claim free testnet
+              ETH from the Google Cloud faucet before sending transactions.
             </div>
           </div>
           <div className="banner-actions">
+            <a
+              className="btn warning sm"
+              href={SEPOLIA_ETH_FAUCET_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="zero-eth-claim-link"
+            >
+              Claim Sepolia ETH ↗
+            </a>
             <button
               type="button"
               className="btn warning sm"

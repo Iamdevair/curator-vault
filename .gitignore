@@ -21,3 +21,5 @@ dist/
 playwright-report/
 test-results/
 frontend/*.timestamp-*.mjs
+.env.local
+.env.*.local

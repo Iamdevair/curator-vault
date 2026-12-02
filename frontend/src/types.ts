@@ -43,6 +43,8 @@ export interface DecodedError {
   message: string;
   recovery: string;
   code?: string;
+  actionUrl?: string;
+  actionLabel?: string;
 }
 
 export interface TxItem {
@@ -63,6 +65,8 @@ export interface ToastItem {
   title: string;
   message: string;
   recovery?: string;
+  actionUrl?: string;
+  actionLabel?: string;
   txHash?: `0x${string}`;
   createdAt: number;
 }

@@ -6,6 +6,7 @@ import {
   POOL_MANAGER_ABI,
   POSITION_MANAGER_ABI,
   V4_SWAP_ROUTER_ABI,
+  SEPOLIA_ETH_FAUCET_URL,
 } from '../contracts';
 import type { DecodedError } from '../types';
 
@@ -713,6 +714,8 @@ export function decodeContractError(err: unknown): DecodedError {
         message: 'Your connected wallet does not have enough Sepolia ETH to cover gas fees.',
         recovery: 'Fund your wallet with Sepolia ETH from a testnet faucet and retry.',
         code: 'INSUFFICIENT_FUNDS',
+        actionUrl: SEPOLIA_ETH_FAUCET_URL,
+        actionLabel: 'Claim Sepolia ETH (Google Cloud Faucet)',
       };
     }
   }
@@ -762,6 +765,8 @@ export function decodeContractError(err: unknown): DecodedError {
       message: 'Your wallet lacks enough Sepolia ETH to pay transaction gas.',
       recovery: 'Obtain Sepolia ETH from a testnet faucet and retry.',
       code: 'INSUFFICIENT_FUNDS',
+      actionUrl: SEPOLIA_ETH_FAUCET_URL,
+      actionLabel: 'Claim Sepolia ETH (Google Cloud Faucet)',
     };
   }
 

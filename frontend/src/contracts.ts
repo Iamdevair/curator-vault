@@ -1,7 +1,10 @@
 import { encodePacked, keccak256, pad, parseAbi, toHex } from 'viem';
 
 export const SEPOLIA_CHAIN_ID = 11155111;
-export const SEPOLIA_RPC_URL = 'https://ethereum-sepolia-rpc.publicnode.com';
+export const SEPOLIA_RPC_URL: string =
+  import.meta.env.VITE_SEPOLIA_RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com';
+export const SEPOLIA_ETH_FAUCET_URL =
+  'https://cloud.google.com/application/web3/faucet/ethereum/sepolia';
 export const EXPLORER_BASE_URL = 'https://sepolia.etherscan.io';
 
 export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;

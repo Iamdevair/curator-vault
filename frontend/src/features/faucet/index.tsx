@@ -9,12 +9,12 @@ const PRESET_AMOUNTS = ['100', '1000', '10000'] as const;
 
 const SEPOLIA_GAS_FAUCETS = [
   {
-    name: 'Alchemy Sepolia Faucet',
-    url: 'https://www.alchemy.com/faucets/ethereum-sepolia',
-  },
-  {
     name: 'Google Cloud Web3 Sepolia Faucet',
     url: 'https://cloud.google.com/application/web3/faucet/ethereum/sepolia',
+  },
+  {
+    name: 'Alchemy Sepolia Faucet',
+    url: 'https://www.alchemy.com/faucets/ethereum-sepolia',
   },
   {
     name: 'Sepolia PoW Faucet',

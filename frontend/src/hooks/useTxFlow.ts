@@ -182,6 +182,8 @@ export function useTxFlow({ wallet, refetch }: UseTxFlowOptions): TxFlowState {
           title: decoded.title,
           message: decoded.message,
           recovery: decoded.recovery,
+          actionUrl: decoded.actionUrl,
+          actionLabel: decoded.actionLabel,
         });
         return false;
       } finally {

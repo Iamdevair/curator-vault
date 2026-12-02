@@ -109,6 +109,17 @@ export function TxActivityDrawer({
                 {toast.recovery}
               </p>
             )}
+            {toast.actionUrl && (
+              <a
+                href={toast.actionUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="toast-action-link"
+                style={{ fontSize: '0.8rem', fontWeight: 600 }}
+              >
+                {toast.actionLabel ?? 'Open link'} ↗
+              </a>
+            )}
             {toast.txHash && (
               <a
                 href={getTxUrl(toast.txHash)}
@@ -233,6 +244,19 @@ export function TxActivityDrawer({
                         <div>
                           <strong>{tx.error.title}:</strong> {tx.error.message}{' '}
                           <span>{tx.error.recovery}</span>
+                          {tx.error.actionUrl && (
+                            <>
+                              {' '}
+                              <a
+                                href={tx.error.actionUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{ fontWeight: 600 }}
+                              >
+                                {tx.error.actionLabel ?? 'Open link'} ↗
+                              </a>
+                            </>
+                          )}
                         </div>
                       </div>
                     )}
