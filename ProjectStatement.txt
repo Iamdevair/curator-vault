@@ -1,0 +1,67 @@
+**Project Statement: CuratorVault**
+
+### What we want to achieve
+
+We are building **CuratorVault**, a simple but real active-management system for Uniswap v4 liquidity positions.
+
+The goal is twofold:
+1. **Learn Uniswap v4 hooks properly** — permissions, callbacks, PoolManager interaction, testing, and deployment patterns.
+2. **Ship a complete, demoable project** for the UHI11 Hookathon (theme: Active Management and Curation) that can later grow into a real product.
+
+Users should be able to deposit tokens, assign a curator, and let that curator manage a v4 position on their behalf, with the hook enforcing the rules and collecting a performance fee.
+
+### What a working / complete project looks like
+
+A complete version of this project has four parts:
+
+1. **CuratorHook.sol** (the Uniswap v4 hook — required centerpiece)
+   - Extends `BaseHook`
+   - Declares the correct permissions
+   - Only allows the designated curator to add or remove liquidity
+   - Tracks basic performance and takes a simple fee
+   - Works with any pool that uses it
+
+2. **CuratorVault.sol** (periphery / product layer)
+   - Users deposit and withdraw tokens
+   - Tracks shares
+   - Only the curator can trigger liquidity actions through the hook
+   - Makes the system feel like a real product instead of a raw hook
+
+3. **Tests**
+   - Foundry unit tests that prove the access control, fee logic, and happy paths work
+   - All tests pass with `forge test`
+
+4. **Demo path**
+   - Clear Foundry scripts (or a short README walkthrough) that show:
+     - Deploying the hook and vault on local Anvil
+     - A user depositing
+     - The curator managing the position
+     - Fees being collected
+   - Everything runs locally with zero mainnet cost
+
+Anything beyond this (frontend, agent signals, multi-curator reputation, etc.) is a bonus, not required for the Hookathon submission.
+
+### What we will use to achieve it
+
+| Layer | Tool / Library | Purpose |
+|-------|----------------|---------|
+| Smart contracts | Solidity 0.8.26+ | Hook + Vault |
+| Hook foundation | OpenZeppelin `uniswap-hooks` (`BaseHook`) | Secure permission handling and `onlyPoolManager` checks |
+| Uniswap v4 | `v4-core` + `v4-periphery` (via the official template) | PoolManager, PoolKey, liquidity actions |
+| Development & testing | Foundry (`forge`, `anvil`, `cast`) | Compile, test, and run everything locally |
+| Starting point | Official `v4-template` repository | Pre-wired environment so we focus on the hook logic |
+| Address mining | `HookMiner` | Correct CREATE2 address for the hook permissions |
+| Local blockchain | Anvil | Free, instant testing with no real gas |
+| (Optional later) | Base Sepolia or Unichain Sepolia | Public demo if judges want a live address |
+
+### Success criteria
+
+- The hook compiles and deploys to a valid address
+- Only the curator can manage liquidity
+- Tests pass
+- We can demonstrate the full deposit → manage → fee flow on local Anvil
+- The code is clean enough that we understand every important part (learning goal)
+
+This is the target. Everything we build from here should move us toward this definition of “complete.”
+
+Would you like me to save this as a `PROJECT.md` file in the repository, or adjust any part of it before we continue coding?

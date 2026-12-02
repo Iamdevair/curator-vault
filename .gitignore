@@ -14,5 +14,10 @@ docs/
 # Dotenv file
 .env
 
-# Node modules
+# Node modules & frontend build
 node_modules/
+dist/
+# Frontend test artifacts
+playwright-report/
+test-results/
+frontend/*.timestamp-*.mjs
