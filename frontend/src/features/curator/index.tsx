@@ -618,10 +618,13 @@ export function CuratorFeature({ state, wallet, txFlow }: FeatureWorkspaceProps)
         </div>
       </div>
 
-      {/* 3. Two-Step Curator Handover */}
-      <div className="subcard">
-        <h3 style={{ fontSize: '1rem' }}>Two-Step Curator Handover</h3>
-        <div className="row-2">
+      {/* 3. Two-Step Curator Handover (Collapsed) */}
+      <details className="disclosure-details">
+        <summary className="disclosure-summary">
+          <span>Curator Role Transfer (Optional)</span>
+        </summary>
+        <div className="disclosure-body">
+          <div className="row-2">
           <div className="form-group" style={{ marginBottom: 0 }}>
             <label htmlFor={newCuratorId} className="form-label-row">
               <span>Propose New Curator</span>
@@ -689,8 +692,9 @@ export function CuratorFeature({ state, wallet, txFlow }: FeatureWorkspaceProps)
               </button>
             </div>
           </div>
+          </div>
         </div>
-      </div>
+      </details>
 
       <ConfirmModal
         open={rebalanceModalOpen}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { Header } from './components/Header';
 import { OverviewTelemetry } from './components/OverviewTelemetry';
+import { RangeVisualizer } from './components/RangeVisualizer';
 import { TxActivityDrawer } from './components/TxActivityDrawer';
 import { WalletGuardBanner } from './components/WalletGuardBanner';
 import { AdminFeature } from './features/admin';
@@ -150,7 +151,16 @@ export default function App() {
             {activeTab === 'swap' && <SwapFeature {...featureProps} />}
             {activeTab === 'faucet' && <FaucetFeature {...featureProps} />}
             {activeTab === 'lp' && <LpFeature {...featureProps} />}
-            {activeTab === 'curator' && <CuratorFeature {...featureProps} />}
+            {activeTab === 'curator' && (
+              <div className="feature-stack">
+                <RangeVisualizer
+                  state={state}
+                  priceInverted={priceInverted}
+                  onTogglePriceInvert={() => setPriceInverted((prev) => !prev)}
+                />
+                <CuratorFeature {...featureProps} />
+              </div>
+            )}
             {activeTab === 'admin' && <AdminFeature {...featureProps} />}
           </section>
         )}
