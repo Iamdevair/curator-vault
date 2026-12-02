@@ -746,92 +746,25 @@ export function LpFeature({ state, wallet, txFlow }: FeatureWorkspaceProps) {
     <div className="card feature-stack" data-testid="feature-lp">
       <div>
         <div className="feature-header">
-          <h2 style={{ fontSize: '1.15rem' }}>Public Liquidity Provider (PositionManager)</h2>
-          <span className="pill">
-            {txFlow.isBusy ? 'Transaction Active' : 'Direct v4 NFT Positions'}
+          <h2 style={{ fontSize: '1.15rem' }}>Add Public Liquidity</h2>
+          <span className="pill accent">
+            {txFlow.isBusy ? 'Transaction Active' : 'Open Pool'}
           </span>
         </div>
 
         <p className="feature-description" style={{ marginBottom: 0 }}>
-          Create and manage direct Uniswap v4 <span translate="no">UNI-V4-POSM</span> NFT positions
-          via <span translate="no">PositionManager</span> and <span translate="no">Permit2</span>{' '}
-          alongside <span translate="no">CuratorVault</span> on the{' '}
+          Anyone can provide liquidity directly in the{' '}
           <span translate="no">
             {vault.symbol0}/{vault.symbol1}
           </span>{' '}
-          pool.
+          pool alongside <span translate="no">CuratorVault</span> — public LPs are never blocked.
         </p>
       </div>
 
-      {/* Two-Step Permit2 Approval Tracker */}
+      {/* Add Liquidity */}
       <div className="subcard">
         <div className="input-well-header">
-          <h3 style={{ fontSize: '1rem' }}>Two-Step Permit2 Approval Status</h3>
-          <span className="balance-meta">
-            Pool Tick:{' '}
-            <span className="num">
-              {loaded ? `${pool.tick} (spacing ${TICK_SPACING})` : '—'}
-            </span>
-          </span>
-        </div>
-
-        <ol className="step-list">
-          <li className={`step-item ${!wallet.isConnected ? '' : missingStep1 ? 'active' : 'done'}`}>
-            <span className="step-badge">1</span>
-            <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-              <div>
-                <strong>ERC-20 → Permit2 Allowance</strong>
-              </div>
-              <div className="balance-meta" translate="no">
-                {wallet.isConnected
-                  ? `${formatTokenAmount(effPermit2Allowance0, 18, 2)} ${vault.symbol0} · ${formatTokenAmount(effPermit2Allowance1, 18, 2)} ${vault.symbol1}`
-                  : 'Connect wallet to inspect ERC-20 Permit2 allowances'}
-              </div>
-            </div>
-            {missingStep1 && (
-              <button
-                type="button"
-                className="btn sm primary"
-                onClick={() => void handleApprovePermit2()}
-                disabled={!isSepoliaReady}
-              >
-                Approve Permit2
-              </button>
-            )}
-          </li>
-
-          <li
-            className={`step-item ${!wallet.isConnected ? '' : missingStep2 ? 'active' : 'done'}`}
-          >
-            <span className="step-badge">2</span>
-            <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-              <div>
-                <strong>Permit2 → PositionManager Allowance</strong>
-              </div>
-              <div className="balance-meta" translate="no">
-                {wallet.isConnected
-                  ? `${formatTokenAmount(effPosmAllowance0, 18, 2)} ${vault.symbol0} · ${formatTokenAmount(effPosmAllowance1, 18, 2)} ${vault.symbol1}`
-                  : 'Connect wallet to inspect PositionManager Permit2 allowances'}
-              </div>
-            </div>
-            {missingStep2 && (
-              <button
-                type="button"
-                className="btn sm primary"
-                onClick={() => void handleApprovePositionManager()}
-                disabled={!isSepoliaReady}
-              >
-                Approve PositionManager
-              </button>
-            )}
-          </li>
-        </ol>
-      </div>
-
-      {/* Mint New Position */}
-      <div className="subcard">
-        <div className="input-well-header">
-          <h3 style={{ fontSize: '1rem' }}>Mint New Position</h3>
+          <h3 style={{ fontSize: '1rem' }}>Select Price Range</h3>
           <div className="chip-row" role="group" aria-label="Tick range presets">
             {(['Full', 'Wide', 'Tight', 'Custom'] as const).map((p) => (
               <button
@@ -1021,29 +954,52 @@ export function LpFeature({ state, wallet, txFlow }: FeatureWorkspaceProps) {
           </div>
         </div>
 
-        {(missingStep1 || missingStep2) && (parsed0.value > 0n || parsed1.value > 0n) && (
-          <p className="field-warning" role="status">
-            Complete Permit2 Step {missingStep1 ? '1' : '2'} approval above before minting.
-          </p>
-        )}
-
         <div className="actions-row" style={{ marginTop: '4px' }}>
-          <button
-            type="button"
-            className="btn primary cta-full"
-            onClick={() => void handleMintPosition()}
-            disabled={!canMintPosition}
-          >
-            Mint Position
-          </button>
+          {!wallet.isConnected ? (
+            <button
+              type="button"
+              className="btn primary cta-full"
+              onClick={() => void wallet.connect()}
+            >
+              Connect Wallet
+            </button>
+          ) : missingStep1 ? (
+            <button
+              type="button"
+              className="btn primary cta-full"
+              onClick={() => void handleApprovePermit2()}
+              disabled={!isSepoliaReady || txFlow.isBusy}
+            >
+              Approve Tokens (Step 1 of 2)
+            </button>
+          ) : missingStep2 ? (
+            <button
+              type="button"
+              className="btn primary cta-full"
+              onClick={() => void handleApprovePositionManager()}
+              disabled={!isSepoliaReady || txFlow.isBusy}
+            >
+              Enable Pool Liquidity (Step 2 of 2)
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn primary cta-full"
+              onClick={() => void handleMintPosition()}
+              disabled={!canMintPosition}
+            >
+              Add Liquidity
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Lookup & Manage Existing Position NFT */}
-      <div className="subcard">
-        <h3 style={{ fontSize: '1rem' }}>
-          Manage Existing Position (<span translate="no">UNI-V4-POSM</span>)
-        </h3>
+      {/* Lookup & Manage Existing Position (Collapsed) */}
+      <details className="disclosure-details">
+        <summary className="disclosure-summary">
+          <span>Manage Existing Position (Optional)</span>
+        </summary>
+        <div className="disclosure-body">
 
         <div className="input-with-unit">
           <div style={{ flex: '1 1 auto', minWidth: 0 }}>
@@ -1178,7 +1134,8 @@ export function LpFeature({ state, wallet, txFlow }: FeatureWorkspaceProps) {
             </div>
           </div>
         )}
-      </div>
+        </div>
+      </details>
     </div>
   );
 }
