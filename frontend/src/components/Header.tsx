@@ -5,7 +5,6 @@ import {
   Copy,
   LogOut,
   RefreshCw,
-  ShieldCheck,
   Wallet,
   X,
 } from 'lucide-react';
@@ -127,7 +126,7 @@ export function Header({
           aria-label="Go to CuratorVault Home"
         >
           <div className="brand-badge">
-            <ShieldCheck size={20} aria-hidden="true" />
+            <img src="/logo.jpg" alt="" className="brand-logo-img" />
           </div>
           <div className="brand-copy">
             <h1 className="brand-title">
