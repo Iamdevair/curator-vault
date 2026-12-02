@@ -1721,3 +1721,29 @@ select.input:focus-visible {
   color: #334155;
   font-size: 0.94rem;
 }
+
+
+/* Vault 2-column full-width desktop layout */
+.vault-split-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .vault-split-layout {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 28px;
+  }
+}
+
+.kpi-grid-3 {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .kpi-grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

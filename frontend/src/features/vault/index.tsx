@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { AlertTriangle, ChevronDown, Info, Lock } from 'lucide-react';
-import { formatUnits, getAddress, isAddress } from 'viem';
+import { AlertTriangle, Info, Lock } from 'lucide-react';
+import { formatUnits } from 'viem';
 import {
   CONTRACTS,
   CURATOR_VAULT_ABI,
@@ -19,11 +19,7 @@ import {
 } from '../../lib/v4Math';
 import type { FeatureWorkspaceProps } from '../../types';
 
-const SLIPPAGE_PRESETS_BPS = [
-  { label: '0.1%', bps: 10 },
-  { label: '0.5%', bps: 50 },
-  { label: '1.0%', bps: 100 },
-] as const;
+const DEFAULT_SLIPPAGE_BPS = 50;
 
 const FILL_CHIPS = [
   { label: '25%', pct: 25n },
@@ -228,22 +224,9 @@ export function VaultFeature({
   const [amount0Str, setAmount0Str] = useState('');
   const [amount1Str, setAmount1Str] = useState('');
   const [autoSyncRatio, setAutoSyncRatio] = useState(true);
-  const [approvalMode, setApprovalMode] = useState<'exact' | 'unlimited'>('exact');
-  const [depositSlippageBpsStr, setDepositSlippageBpsStr] = useState('50');
-  const [useDepositReceiver, setUseDepositReceiver] = useState(false);
-  const [depositReceiverStr, setDepositReceiverStr] = useState('');
 
   // Withdraw state
   const [withdrawSharesStr, setWithdrawSharesStr] = useState('');
-  const [withdrawSlippageBpsStr, setWithdrawSlippageBpsStr] = useState('50');
-  const [useWithdrawReceiver, setUseWithdrawReceiver] = useState(false);
-  const [withdrawReceiverStr, setWithdrawReceiverStr] = useState('');
-
-  // cvLP Transfer & Approve panel state
-  const [transferToStr, setTransferToStr] = useState('');
-  const [transferAmountStr, setTransferAmountStr] = useState('');
-  const [approveSpenderStr, setApproveSpenderStr] = useState('');
-  const [approveAmountStr, setApproveAmountStr] = useState('');
 
   const isSepolia =
     wallet.isConnected && !wallet.isWrongNetwork && wallet.chainId === SEPOLIA_CHAIN_ID;
@@ -251,7 +234,6 @@ export function VaultFeature({
   // Vault deposit branch detection
   const isBranch1 = loaded && vault.totalSupply === 0n;
   const isBranch2 = loaded && vault.totalSupply > 0n && vault.activeLiquidity === 0n;
-  const isBranch3 = loaded && vault.totalSupply > 0n && vault.activeLiquidity > 0n;
 
   const effIdle0 = vault.idle0 + hook.claimableVaultFees0;
   const effIdle1 = vault.idle1 + hook.claimableVaultFees1;
@@ -279,25 +261,10 @@ export function VaultFeature({
   const amount0Bn = parsed0.value ?? 0n;
   const amount1Bn = parsed1.value ?? 0n;
 
-  const depositSlippageValid = /^\d+$/.test(depositSlippageBpsStr.trim());
-  const depositSlippageBps = depositSlippageValid ? Number(depositSlippageBpsStr.trim()) : -1;
-  const depositSlippageError =
-    !depositSlippageValid || depositSlippageBps < 0 || depositSlippageBps > 5000
-      ? 'Slippage must be between 0 and 5,000 bps (0% to 50%).'
-      : undefined;
-
-  let depositReceiver: `0x${string}` | undefined = wallet.address;
-  let depositReceiverError: string | undefined;
-  if (useDepositReceiver) {
-    const trimmed = depositReceiverStr.trim();
-    if (!trimmed) {
-      depositReceiverError = 'Enter a receiver 0x… address or uncheck custom receiver.';
-    } else if (!isAddress(trimmed)) {
-      depositReceiverError = 'Enter a valid Ethereum address (0x followed by 40 hex characters).';
-    } else {
-      depositReceiver = getAddress(trimmed);
-    }
-  }
+  const depositSlippageBps = DEFAULT_SLIPPAGE_BPS;
+  const depositSlippageError: string | undefined = undefined;
+  const depositReceiver: `0x${string}` | undefined = wallet.address;
+  const depositReceiverError: string | undefined = undefined;
 
   const depositPreview =
     loaded && parsed0.error === undefined && parsed1.error === undefined
@@ -456,17 +423,9 @@ export function VaultFeature({
     }
 
     const approveAmt0 =
-      approvalMode === 'unlimited'
-        ? MAX_UINT256
-        : amount0Bn >= depositPreview.amount0Used
-          ? amount0Bn
-          : depositPreview.amount0Used;
+      amount0Bn >= depositPreview.amount0Used ? amount0Bn : depositPreview.amount0Used;
     const approveAmt1 =
-      approvalMode === 'unlimited'
-        ? MAX_UINT256
-        : amount1Bn >= depositPreview.amount1Used
-          ? amount1Bn
-          : depositPreview.amount1Used;
+      amount1Bn >= depositPreview.amount1Used ? amount1Bn : depositPreview.amount1Used;
 
     const steps = [
       ...(needApprove0 ? [{ id: 'approve0', label: `Approve ${vault.symbol0}` }] : []),
@@ -548,25 +507,10 @@ export function VaultFeature({
           ? `Exceeds your cvLP balance (${formatTokenAmount(user.shares, 18, 4)} cvLP).`
           : undefined;
 
-  const withdrawSlippageValid = /^\d+$/.test(withdrawSlippageBpsStr.trim());
-  const withdrawSlippageBps = withdrawSlippageValid ? Number(withdrawSlippageBpsStr.trim()) : -1;
-  const withdrawSlippageError =
-    !withdrawSlippageValid || withdrawSlippageBps < 0 || withdrawSlippageBps > 5000
-      ? 'Slippage must be between 0 and 5,000 bps (0% to 50%).'
-      : undefined;
-
-  let withdrawReceiver: `0x${string}` | undefined = wallet.address;
-  let withdrawReceiverError: string | undefined;
-  if (useWithdrawReceiver) {
-    const trimmed = withdrawReceiverStr.trim();
-    if (!trimmed) {
-      withdrawReceiverError = 'Enter a receiver 0x… address or uncheck custom receiver.';
-    } else if (!isAddress(trimmed)) {
-      withdrawReceiverError = 'Enter a valid Ethereum address (0x followed by 40 hex characters).';
-    } else {
-      withdrawReceiver = getAddress(trimmed);
-    }
-  }
+  const withdrawSlippageBps = DEFAULT_SLIPPAGE_BPS;
+  const withdrawSlippageError: string | undefined = undefined;
+  const withdrawReceiver: `0x${string}` | undefined = wallet.address;
+  const withdrawReceiverError: string | undefined = undefined;
 
   const withdrawPreview =
     loaded && withdrawAmountError === undefined && withdrawSharesBn > 0n
@@ -641,93 +585,6 @@ export function VaultFeature({
     });
   };
 
-  // cvLP Transfer & Approve handlers
-  const transferToTrimmed = transferToStr.trim();
-  const transferToError =
-    transferToTrimmed.length > 0 && !isAddress(transferToTrimmed)
-      ? 'Enter a valid recipient 0x… address.'
-      : undefined;
-  const transferParsed = transferAmountStr.trim()
-    ? parseTokenInput(transferAmountStr, 18)
-    : { value: undefined };
-  const transferAmountBn = transferParsed.value;
-  const transferAmountError =
-    transferAmountStr.trim().length > 0
-      ? transferParsed.error ??
-        (transferAmountBn !== undefined && transferAmountBn <= 0n
-          ? 'Transfer amount must be greater than 0.'
-          : isSepolia && transferAmountBn !== undefined && transferAmountBn > user.shares
-            ? `Exceeds your cvLP balance (${formatTokenAmount(user.shares, 18, 4)} cvLP).`
-            : undefined)
-      : undefined;
-
-  const canTransferShares =
-    isSepolia &&
-    isAddress(transferToTrimmed) &&
-    transferAmountError === undefined &&
-    transferAmountBn !== undefined &&
-    transferAmountBn > 0n &&
-    transferAmountBn <= user.shares;
-
-  const handleTransferShares = async () => {
-    if (!canTransferShares || !transferAmountBn) return;
-    const toAddr = getAddress(transferToTrimmed);
-    await txFlow.executeTx({
-      label: 'Transfer cvLP Shares',
-      steps: [{ id: 'transfer', label: 'Transfer cvLP' }],
-      run: async ({ publicClient, walletClient, account, setStep }) => {
-        setStep('transfer', 'active');
-        const { request } = await publicClient.simulateContract({
-          address: CONTRACTS.curatorVault,
-          abi: CURATOR_VAULT_ABI,
-          functionName: 'transfer',
-          args: [toAddr, transferAmountBn],
-          account,
-        });
-        return walletClient.writeContract(request);
-      },
-    });
-  };
-
-  const approveSpenderTrimmed = approveSpenderStr.trim();
-  const approveSpenderError =
-    approveSpenderTrimmed.length > 0 && !isAddress(approveSpenderTrimmed)
-      ? 'Enter a valid spender 0x… address.'
-      : undefined;
-  const approveParsed = approveAmountStr.trim()
-    ? parseTokenInput(approveAmountStr, 18)
-    : { value: undefined };
-  const approveAmountBn = approveParsed.value;
-  const approveAmountError =
-    approveAmountStr.trim().length > 0 ? approveParsed.error : undefined;
-
-  const canApproveShares =
-    isSepolia &&
-    isAddress(approveSpenderTrimmed) &&
-    approveAmountError === undefined &&
-    approveAmountBn !== undefined &&
-    approveAmountBn >= 0n;
-
-  const handleApproveShares = async () => {
-    if (!canApproveShares || approveAmountBn === undefined) return;
-    const spenderAddr = getAddress(approveSpenderTrimmed);
-    await txFlow.executeTx({
-      label: 'Approve cvLP Spender',
-      steps: [{ id: 'approve-cvlp', label: 'Approve cvLP Spender' }],
-      run: async ({ publicClient, walletClient, account, setStep }) => {
-        setStep('approve-cvlp', 'active');
-        const { request } = await publicClient.simulateContract({
-          address: CONTRACTS.curatorVault,
-          abi: CURATOR_VAULT_ABI,
-          functionName: 'approve',
-          args: [spenderAddr, approveAmountBn],
-          account,
-        });
-        return walletClient.writeContract(request);
-      },
-    });
-  };
-
   let depositCtaLabel = 'Deposit into Vault';
   if (!wallet.isConnected) {
     depositCtaLabel = 'Connect Wallet';
@@ -751,17 +608,14 @@ export function VaultFeature({
   return (
     <div className="card feature-stack" data-testid="feature-vault">
       <div className="feature-header" style={{ marginBottom: 0 }}>
-        <h2 style={{ fontSize: '1.15rem' }}>Vault Depositor Workspace</h2>
-        <span className="pill accent">
-          {txFlow.isBusy ? 'Transaction Active' : 'Primary Workspace'}
-        </span>
+        <h2 style={{ fontSize: '1.15rem' }}>Deposit &amp; Withdraw</h2>
+        {txFlow.isBusy && <span className="pill accent">Transaction Active</span>}
       </div>
 
       <p className="feature-description" style={{ marginBottom: 0 }}>
         Deposit <span translate="no">{vault.symbol0}</span> and{' '}
-        <span translate="no">{vault.symbol1}</span> into the managed Uniswap v4 vault to mint{' '}
-        <span translate="no">cvLP</span> shares, or burn shares permissionlessly to withdraw
-        underlying reserves at any time.
+        <span translate="no">{vault.symbol1}</span> to receive <span translate="no">cvLP</span>{' '}
+        shares, or withdraw anytime with no curator approval.
       </p>
 
       <div
@@ -872,7 +726,7 @@ export function VaultFeature({
             </div>
           )}
 
-          {/* Ratio sync & approval mode */}
+          {/* Ratio sync */}
           <div className="input-well-header">
             <label className="toggle-row">
               <input
@@ -887,25 +741,6 @@ export function VaultFeature({
                 {requiredRatio === null ? '(Single-sided / initial)' : ''}
               </span>
             </label>
-
-            <div className="chip-row" role="group" aria-label="Vault ERC-20 approval mode">
-              <button
-                type="button"
-                className={`chip-btn${approvalMode === 'exact' ? ' active' : ''}`}
-                data-testid="vault-approval-exact"
-                onClick={() => setApprovalMode('exact')}
-              >
-                Exact Approve
-              </button>
-              <button
-                type="button"
-                className={`chip-btn${approvalMode === 'unlimited' ? ' active' : ''}`}
-                data-testid="vault-approval-unlimited"
-                onClick={() => setApprovalMode('unlimited')}
-              >
-                Unlimited
-              </button>
-            </div>
           </div>
 
           {/* Token 0 Input */}
@@ -1065,146 +900,20 @@ export function VaultFeature({
             </p>
           )}
 
-          {/* Slippage & Receiver */}
-          <div className="subcard">
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <div className="form-label-row">
-                <label htmlFor="vault-deposit-slippage-bps">
-                  Slippage Tolerance (bps, default 50 bps = 0.50%)
-                </label>
-                <span className="num">
-                  {depositSlippageError === undefined
-                    ? `${(depositSlippageBps / 100).toFixed(2)}%`
-                    : 'Invalid'}
-                </span>
-              </div>
-              <div className="chip-row" style={{ marginBottom: '8px' }}>
-                {SLIPPAGE_PRESETS_BPS.map((preset) => (
-                  <button
-                    key={preset.bps}
-                    type="button"
-                    className={`chip-btn num${depositSlippageBps === preset.bps ? ' active' : ''}`}
-                    data-testid={`vault-deposit-slippage-preset-${preset.bps}`}
-                    onClick={() => setDepositSlippageBpsStr(String(preset.bps))}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-              <input
-                id="vault-deposit-slippage-bps"
-                name="vaultDepositSlippageBps"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="50…"
-                className="input"
-                data-testid="vault-deposit-slippage-input"
-                value={depositSlippageBpsStr}
-                onChange={(e) => setDepositSlippageBpsStr(e.target.value)}
-                aria-invalid={Boolean(depositSlippageError)}
-              />
-              {depositSlippageError && (
-                <p className="field-error" role="alert">
-                  {depositSlippageError}
-                </p>
-              )}
-            </div>
-
-            <label className="toggle-row">
-              <input
-                type="checkbox"
-                checked={useDepositReceiver}
-                onChange={(e) => setUseDepositReceiver(e.target.checked)}
-                data-testid="vault-deposit-receiver-toggle"
-              />
-              <span>Send minted cvLP shares to custom receiver</span>
-            </label>
-
-            {useDepositReceiver && (
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label htmlFor="vault-deposit-receiver-input" className="form-label-row">
-                  Receiver Address
-                </label>
-                <input
-                  id="vault-deposit-receiver-input"
-                  name="vaultDepositReceiver"
-                  type="text"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="0x…"
-                  className="input mono"
-                  data-testid="vault-deposit-receiver-input"
-                  value={depositReceiverStr}
-                  onChange={(e) => setDepositReceiverStr(e.target.value)}
-                  aria-invalid={Boolean(depositReceiverError)}
-                />
-                {depositReceiverError && (
-                  <p className="field-error" role="alert" data-testid="vault-deposit-receiver-error">
-                    {depositReceiverError}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
           {/* Deposit Preview Summary */}
           <div className="summary-box" data-testid="vault-deposit-summary">
             <div className="summary-row">
-              <span className="summary-key">Estimated Shares Minted</span>
+              <span className="summary-key">Estimated Shares</span>
               <span className="summary-val num" translate="no" data-testid="vault-expected-shares">
                 {depositPreview.expectedShares > 0n
                   ? `${formatTokenAmount(depositPreview.expectedShares, 18, 6)} cvLP`
                   : '0 cvLP'}
               </span>
             </div>
-            <div className="summary-row">
-              <span className="summary-key">
-                Estimated <span translate="no">{vault.symbol0}</span> Used (Min)
-              </span>
-              <span className="summary-val num" translate="no">
-                {formatTokenAmount(depositPreview.amount0Used, 18, 6)} {vault.symbol0} (min{' '}
-                {formatTokenAmount(amount0Min, 18, 6)})
-              </span>
-            </div>
-            <div className="summary-row">
-              <span className="summary-key">
-                Estimated <span translate="no">{vault.symbol1}</span> Used (Min)
-              </span>
-              <span className="summary-val num" translate="no">
-                {formatTokenAmount(depositPreview.amount1Used, 18, 6)} {vault.symbol1} (min{' '}
-                {formatTokenAmount(amount1Min, 18, 6)})
-              </span>
-            </div>
-            <div className="summary-row">
-              <span className="summary-key">Vault Allowances</span>
-              <span className="summary-val num" translate="no">
-                {wallet.isConnected
-                  ? `${formatTokenAmount(user.allowanceVault0, 18, 2)} ${vault.symbol0} / ${formatTokenAmount(user.allowanceVault1, 18, 2)} ${vault.symbol1}`
-                  : 'Connect wallet'}
-              </span>
-            </div>
 
             {(hasExcess0 || hasExcess1) && (
               <p className="field-hint" data-testid="vault-excess-disclosure">
-                <strong>Excess stays in wallet:</strong>{' '}
-                <span className="num" translate="no">
-                  {hasExcess0
-                    ? `${formatTokenAmount(amount0Bn - depositPreview.amount0Used, 18, 6)} ${vault.symbol0}`
-                    : ''}
-                  {hasExcess0 && hasExcess1 ? ' and ' : ''}
-                  {hasExcess1
-                    ? `${formatTokenAmount(amount1Bn - depositPreview.amount1Used, 18, 6)} ${vault.symbol1}`
-                    : ''}
-                </span>{' '}
-                will not be pulled by <span translate="no">CuratorVault</span>.
-              </p>
-            )}
-
-            {isBranch3 && (
-              <p className="field-hint" data-testid="vault-crystallization-note">
-                Onchain LP fees inside <span translate="no">PoolManager</span> are crystallized on
-                execution, which may slightly adjust final token deltas and minted shares.
+                <strong>Unused tokens stay in your wallet.</strong>
               </p>
             )}
           </div>
@@ -1374,105 +1083,21 @@ export function VaultFeature({
             </div>
           )}
 
-          <div className="subcard">
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <div className="form-label-row">
-                <label htmlFor="vault-withdraw-slippage-bps">
-                  Slippage Tolerance (bps, default 50 bps = 0.50%)
-                </label>
-                <span className="num">
-                  {withdrawSlippageError === undefined
-                    ? `${(withdrawSlippageBps / 100).toFixed(2)}%`
-                    : 'Invalid'}
-                </span>
-              </div>
-              <div className="chip-row" style={{ marginBottom: '8px' }}>
-                {SLIPPAGE_PRESETS_BPS.map((preset) => (
-                  <button
-                    key={preset.bps}
-                    type="button"
-                    className={`chip-btn num${withdrawSlippageBps === preset.bps ? ' active' : ''}`}
-                    data-testid={`vault-withdraw-slippage-preset-${preset.bps}`}
-                    onClick={() => setWithdrawSlippageBpsStr(String(preset.bps))}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-              <input
-                id="vault-withdraw-slippage-bps"
-                name="vaultWithdrawSlippageBps"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="50…"
-                className="input"
-                data-testid="vault-withdraw-slippage-input"
-                value={withdrawSlippageBpsStr}
-                onChange={(e) => setWithdrawSlippageBpsStr(e.target.value)}
-                aria-invalid={Boolean(withdrawSlippageError)}
-              />
-              {withdrawSlippageError && (
-                <p className="field-error" role="alert">
-                  {withdrawSlippageError}
-                </p>
-              )}
-            </div>
-
-            <label className="toggle-row">
-              <input
-                type="checkbox"
-                checked={useWithdrawReceiver}
-                onChange={(e) => setUseWithdrawReceiver(e.target.checked)}
-                data-testid="vault-withdraw-receiver-toggle"
-              />
-              <span>Send withdrawn reserves to custom receiver</span>
-            </label>
-
-            {useWithdrawReceiver && (
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label htmlFor="vault-withdraw-receiver-input" className="form-label-row">
-                  Receiver Address
-                </label>
-                <input
-                  id="vault-withdraw-receiver-input"
-                  name="vaultWithdrawReceiver"
-                  type="text"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="0x…"
-                  className="input mono"
-                  data-testid="vault-withdraw-receiver-input"
-                  value={withdrawReceiverStr}
-                  onChange={(e) => setWithdrawReceiverStr(e.target.value)}
-                  aria-invalid={Boolean(withdrawReceiverError)}
-                />
-                {withdrawReceiverError && (
-                  <p className="field-error" role="alert" data-testid="vault-withdraw-receiver-error">
-                    {withdrawReceiverError}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
           <div className="summary-box" data-testid="vault-withdraw-summary">
             <div className="summary-row">
               <span className="summary-key">
-                Estimated <span translate="no">{vault.symbol0}</span> Output (Min)
+                Expected <span translate="no">{vault.symbol0}</span>
               </span>
               <span className="summary-val num" translate="no" data-testid="vault-withdraw-out0">
-                {formatTokenAmount(withdrawPreview.expected0, 18, 6)} {vault.symbol0} (min{' '}
-                {formatTokenAmount(withdrawMin0, 18, 6)})
+                {formatTokenAmount(withdrawPreview.expected0, 18, 6)} {vault.symbol0}
               </span>
             </div>
             <div className="summary-row">
               <span className="summary-key">
-                Estimated <span translate="no">{vault.symbol1}</span> Output (Min)
+                Expected <span translate="no">{vault.symbol1}</span>
               </span>
               <span className="summary-val num" translate="no" data-testid="vault-withdraw-out1">
-                {formatTokenAmount(withdrawPreview.expected1, 18, 6)} {vault.symbol1} (min{' '}
-                {formatTokenAmount(withdrawMin1, 18, 6)})
+                {formatTokenAmount(withdrawPreview.expected1, 18, 6)} {vault.symbol1}
               </span>
             </div>
           </div>
@@ -1490,166 +1115,6 @@ export function VaultFeature({
           </button>
         </div>
       )}
-
-      {/* Share Transfer & Allowance Progressive Disclosure */}
-      <details className="disclosure-details" data-testid="cvlp-erc20-panel">
-        <summary className="disclosure-summary">
-          <span>
-            <span translate="no">cvLP</span> Share Transfer &amp; Allowance (ERC-20)
-          </span>
-          <ChevronDown size={16} aria-hidden="true" />
-        </summary>
-
-        <div className="disclosure-body">
-          <p className="field-hint num">
-            Your <span translate="no">cvLP</span> share balance:{' '}
-            <strong translate="no">
-              {wallet.isConnected ? `${formatTokenAmount(user.shares, 18, 4)} cvLP` : '—'}
-            </strong>
-          </p>
-
-          <div className="row-2">
-            {/* Transfer cvLP */}
-            <div className="subcard">
-              <strong style={{ fontSize: '0.92rem' }}>
-                Transfer <span translate="no">cvLP</span>
-              </strong>
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label htmlFor="cvlp-transfer-to" className="form-label-row">
-                  Recipient Address
-                </label>
-                <input
-                  id="cvlp-transfer-to"
-                  name="cvlpTransferTo"
-                  type="text"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="0x…"
-                  className="input mono"
-                  data-testid="cvlp-transfer-to"
-                  value={transferToStr}
-                  onChange={(e) => setTransferToStr(e.target.value)}
-                  aria-invalid={Boolean(transferToError)}
-                />
-                {transferToError && (
-                  <p className="field-error" role="alert">
-                    {transferToError}
-                  </p>
-                )}
-              </div>
-
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <div className="form-label-row">
-                  <label htmlFor="cvlp-transfer-amount">
-                    Amount (<span translate="no">cvLP</span>)
-                  </label>
-                  {isSepolia && user.shares > 0n && (
-                    <button
-                      type="button"
-                      className="chip-btn"
-                      onClick={() => setTransferAmountStr(formatUnits(user.shares, 18))}
-                    >
-                      Max
-                    </button>
-                  )}
-                </div>
-                <input
-                  id="cvlp-transfer-amount"
-                  name="cvlpTransferAmount"
-                  type="text"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="0.0…"
-                  className="input"
-                  data-testid="cvlp-transfer-amount"
-                  value={transferAmountStr}
-                  onChange={(e) => setTransferAmountStr(e.target.value)}
-                  aria-invalid={Boolean(transferAmountError)}
-                />
-                {transferAmountError && (
-                  <p className="field-error" role="alert">
-                    {transferAmountError}
-                  </p>
-                )}
-              </div>
-
-              <button
-                type="button"
-                className="btn sm"
-                data-testid="cvlp-transfer-btn"
-                disabled={!canTransferShares || txFlow.isBusy}
-                onClick={() => void handleTransferShares()}
-              >
-                Transfer cvLP
-              </button>
-            </div>
-
-            {/* Approve cvLP Spender */}
-            <div className="subcard">
-              <strong style={{ fontSize: '0.92rem' }}>
-                Approve <span translate="no">cvLP</span> Spender
-              </strong>
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label htmlFor="cvlp-approve-spender" className="form-label-row">
-                  Spender Address
-                </label>
-                <input
-                  id="cvlp-approve-spender"
-                  name="cvlpApproveSpender"
-                  type="text"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="0x…"
-                  className="input mono"
-                  data-testid="cvlp-approve-spender"
-                  value={approveSpenderStr}
-                  onChange={(e) => setApproveSpenderStr(e.target.value)}
-                  aria-invalid={Boolean(approveSpenderError)}
-                />
-                {approveSpenderError && (
-                  <p className="field-error" role="alert">
-                    {approveSpenderError}
-                  </p>
-                )}
-              </div>
-
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label htmlFor="cvlp-approve-amount" className="form-label-row">
-                  Allowance Amount (<span translate="no">cvLP</span>, 0 to revoke)
-                </label>
-                <input
-                  id="cvlp-approve-amount"
-                  name="cvlpApproveAmount"
-                  type="text"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="0.0…"
-                  className="input"
-                  data-testid="cvlp-approve-amount"
-                  value={approveAmountStr}
-                  onChange={(e) => setApproveAmountStr(e.target.value)}
-                  aria-invalid={Boolean(approveAmountError)}
-                />
-                {approveAmountError && (
-                  <p className="field-error" role="alert">
-                    {approveAmountError}
-                  </p>
-                )}
-              </div>
-
-              <button
-                type="button"
-                className="btn sm"
-                data-testid="cvlp-approve-btn"
-                disabled={!canApproveShares || txFlow.isBusy}
-                onClick={() => void handleApproveShares()}
-              >
-                Approve cvLP
-              </button>
-            </div>
-          </div>
-        </div>
-      </details>
     </div>
   );
 }

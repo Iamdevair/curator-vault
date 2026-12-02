@@ -123,29 +123,37 @@ export default function App() {
 
         <WalletGuardBanner wallet={wallet} state={state} onNavigateTab={handleSelectTab} />
 
-        {activeTab === 'vault' && (
-          <OverviewTelemetry
-            state={state}
-            priceInverted={priceInverted}
-            onTogglePriceInvert={() => setPriceInverted((prev) => !prev)}
-          />
+        {activeTab === 'vault' ? (
+          <section
+            role="tabpanel"
+            id="panel-vault"
+            aria-labelledby="tab-vault"
+            tabIndex={0}
+            className="workspace-panel vault-split-layout"
+          >
+            <OverviewTelemetry
+              state={state}
+              priceInverted={priceInverted}
+              onTogglePriceInvert={() => setPriceInverted((prev) => !prev)}
+            />
+            <VaultFeature {...featureProps} />
+          </section>
+        ) : (
+          <section
+            role="tabpanel"
+            id={`panel-${activeTab}`}
+            aria-labelledby={`tab-${activeTab}`}
+            tabIndex={0}
+            className="workspace-panel"
+          >
+            {activeTab === 'home' && <LandingPage state={state} onNavigateTab={handleSelectTab} />}
+            {activeTab === 'swap' && <SwapFeature {...featureProps} />}
+            {activeTab === 'faucet' && <FaucetFeature {...featureProps} />}
+            {activeTab === 'lp' && <LpFeature {...featureProps} />}
+            {activeTab === 'curator' && <CuratorFeature {...featureProps} />}
+            {activeTab === 'admin' && <AdminFeature {...featureProps} />}
+          </section>
         )}
-
-        <section
-          role="tabpanel"
-          id={`panel-${activeTab}`}
-          aria-labelledby={`tab-${activeTab}`}
-          tabIndex={0}
-          className="workspace-panel"
-        >
-          {activeTab === 'home' && <LandingPage state={state} onNavigateTab={handleSelectTab} />}
-          {activeTab === 'vault' && <VaultFeature {...featureProps} />}
-          {activeTab === 'swap' && <SwapFeature {...featureProps} />}
-          {activeTab === 'faucet' && <FaucetFeature {...featureProps} />}
-          {activeTab === 'lp' && <LpFeature {...featureProps} />}
-          {activeTab === 'curator' && <CuratorFeature {...featureProps} />}
-          {activeTab === 'admin' && <AdminFeature {...featureProps} />}
-        </section>
       </main>
 
       <TxActivityDrawer

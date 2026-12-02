@@ -1,5 +1,5 @@
-import { ArrowLeftRight, ExternalLink } from 'lucide-react';
-import { formatTimestamp, formatTokenAmount, formatUsdOrRatio, getTxUrl, shortenAddress } from '../lib/format';
+import { ArrowLeftRight } from 'lucide-react';
+import { formatUsdOrRatio } from '../lib/format';
 import { tickToPrice } from '../lib/v4Math';
 import type { ProtocolState } from '../types';
 
@@ -9,24 +9,12 @@ export interface RangeVisualizerProps {
   onTogglePriceInvert: () => void;
 }
 
-function formatLiquidityCompact(val: bigint): string {
-  if (val === 0n) return '0';
-  const asNum = Number(val);
-  if (Number.isFinite(asNum)) {
-    return new Intl.NumberFormat('en-US', {
-      notation: val >= 1_000_000n ? 'compact' : 'standard',
-      maximumFractionDigits: 2,
-    }).format(asNum);
-  }
-  return val.toString();
-}
-
 export function RangeVisualizer({
   state,
   priceInverted,
   onTogglePriceInvert,
 }: RangeVisualizerProps) {
-  const { pool, vault, hook, events, loading, rpcError, lastUpdatedBlock, lastUpdatedAt } = state;
+  const { pool, vault, hook, loading, rpcError, lastUpdatedBlock } = state;
   const isInitialLoading = loading && lastUpdatedBlock === null;
   const isUnavailable = lastUpdatedBlock === null && rpcError !== null;
   const hasLoaded = lastUpdatedBlock !== null;
@@ -40,14 +28,14 @@ export function RangeVisualizer({
     statusLabel = 'Unavailable';
     statusClass = 'pill danger';
   } else if (isUninitialized) {
-    statusLabel = 'Uninitialized / Idle';
+    statusLabel = 'Idle';
     statusClass = 'pill';
   } else if (isInRange) {
     statusLabel = 'In Range';
     statusClass = 'pill success';
   } else if (hasLoaded) {
     statusLabel = 'Out of Range';
-    statusClass = 'pill warning';
+    statusClass = 'pill danger';
   }
 
   const spotPrice = hasLoaded ? tickToPrice(pool.tick, priceInverted) : null;
@@ -94,16 +82,16 @@ export function RangeVisualizer({
     Math.min(railRight - 96, (bandLeft + bandRight) / 2),
   );
 
-  const bandStroke = isInRange ? '#34D399' : '#FBBF24';
-  const bandFill = isInRange ? 'rgba(52, 211, 153, 0.22)' : 'rgba(251, 191, 36, 0.22)';
+  // Light theme Sky Blue (In Range) vs Red (Out of Range)
+  const bandStroke = isInRange ? '#0EA5E9' : '#DC2626';
+  const bandFill = isInRange ? 'rgba(14, 165, 233, 0.18)' : 'rgba(220, 38, 38, 0.12)';
+  const spotColor = isInRange || isUninitialized ? '#0284C7' : '#DC2626';
 
   const svgDescription = !hasLoaded
     ? 'Pool spot price and vault liquidity range awaiting Ethereum Sepolia data.'
     : isUninitialized
-      ? `Spot tick is ${pool.tick} (${formatUsdOrRatio(spotPrice, unitLabel, 6)}). Vault has no active concentrated liquidity position initialized.`
-      : `Spot tick is ${pool.tick} (${formatUsdOrRatio(spotPrice, unitLabel, 6)}). Vault range is [${vault.tickLower}, ${vault.tickUpper}), status ${statusLabel}.`;
-
-  const visibleEvents = events.slice(0, 8);
+      ? `Spot price is ${formatUsdOrRatio(spotPrice, unitLabel, 6)}. Vault has no active liquidity position yet.`
+      : `Spot price is ${formatUsdOrRatio(spotPrice, unitLabel, 6)}. Vault range is [${vault.tickLower}, ${vault.tickUpper}), status ${statusLabel}.`;
 
   return (
     <section
@@ -113,7 +101,7 @@ export function RangeVisualizer({
     >
       <div className="range-header">
         <div className="range-title-group">
-          <h2 id="range-viz-heading" style={{ fontSize: '1.12rem' }}>
+          <h2 id="range-viz-heading" style={{ fontSize: '1.1rem' }}>
             Pool Spot Price &amp; Vault Range
           </h2>
           <span className={statusClass} data-testid="vault-range-status">
@@ -130,12 +118,7 @@ export function RangeVisualizer({
             ) : (
               <>
                 <span>Spot:</span>
-                <span translate="no">
-                  {formatUsdOrRatio(spotPrice, unitLabel, 6)}
-                </span>
-                <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
-                  (tick {pool.tick})
-                </span>
+                <span translate="no">{formatUsdOrRatio(spotPrice, unitLabel, 4)}</span>
               </>
             )}
           </div>
@@ -148,7 +131,7 @@ export function RangeVisualizer({
             onClick={onTogglePriceInvert}
           >
             <ArrowLeftRight size={14} aria-hidden="true" />
-            <span>Invert Price</span>
+            <span>Invert</span>
           </button>
         </div>
       </div>
@@ -169,9 +152,9 @@ export function RangeVisualizer({
             y={52}
             width={railWidth}
             height={28}
-            rx={6}
-            fill="#1B2638"
-            stroke="rgba(159, 177, 200, 0.58)"
+            rx={8}
+            fill="#E0F2FE"
+            stroke="rgba(14, 165, 233, 0.35)"
             strokeWidth={1.5}
           />
 
@@ -183,7 +166,7 @@ export function RangeVisualizer({
                 y={48}
                 width={bandWidth}
                 height={36}
-                rx={4}
+                rx={6}
                 fill={bandFill}
                 stroke={bandStroke}
                 strokeWidth={2}
@@ -194,7 +177,7 @@ export function RangeVisualizer({
                 x2={bandLeft}
                 y2={92}
                 stroke={bandStroke}
-                strokeWidth={2}
+                strokeWidth={2.5}
               />
               <line
                 x1={bandRight}
@@ -202,7 +185,7 @@ export function RangeVisualizer({
                 x2={bandRight}
                 y2={92}
                 stroke={bandStroke}
-                strokeWidth={2}
+                strokeWidth={2.5}
               />
 
               {isCompressedBand ? (
@@ -211,9 +194,9 @@ export function RangeVisualizer({
                     x={compressedLabelX}
                     y={108}
                     textAnchor="middle"
-                    fill="#F1F5F9"
+                    fill="#0A0A0A"
                     fontSize="11"
-                    fontWeight="600"
+                    fontWeight="700"
                   >
                     Ticks [{vault.tickLower}, {vault.tickUpper})
                   </text>
@@ -221,8 +204,9 @@ export function RangeVisualizer({
                     x={compressedLabelX}
                     y={124}
                     textAnchor="middle"
-                    fill="#9FB1C8"
+                    fill="#334155"
                     fontSize="11"
+                    fontWeight="500"
                   >
                     {formatUsdOrRatio(leftBoundPrice, '', 4)} to{' '}
                     {formatUsdOrRatio(rightBoundPrice, '', 4)}
@@ -230,33 +214,32 @@ export function RangeVisualizer({
                 </g>
               ) : (
                 <>
-                  {/* Left bound labels */}
                   <text
                     x={Math.max(railLeft, Math.min(railRight - 80, bandLeft))}
                     y={108}
-                    fill="#F1F5F9"
+                    fill="#0A0A0A"
                     fontSize="11"
-                    fontWeight="600"
+                    fontWeight="700"
                   >
                     Tick {leftBoundTick}
                   </text>
                   <text
                     x={Math.max(railLeft, Math.min(railRight - 80, bandLeft))}
                     y={124}
-                    fill="#9FB1C8"
+                    fill="#334155"
                     fontSize="11"
+                    fontWeight="500"
                   >
                     {formatUsdOrRatio(leftBoundPrice, '', 4)}
                   </text>
 
-                  {/* Right bound labels */}
                   <text
                     x={Math.min(railRight, Math.max(railLeft + 80, bandRight))}
                     y={108}
                     textAnchor="end"
-                    fill="#F1F5F9"
+                    fill="#0A0A0A"
                     fontSize="11"
-                    fontWeight="600"
+                    fontWeight="700"
                   >
                     Tick {rightBoundTick}
                   </text>
@@ -264,8 +247,9 @@ export function RangeVisualizer({
                     x={Math.min(railRight, Math.max(railLeft + 80, bandRight))}
                     y={124}
                     textAnchor="end"
-                    fill="#9FB1C8"
+                    fill="#334155"
                     fontSize="11"
+                    fontWeight="500"
                   >
                     {formatUsdOrRatio(rightBoundPrice, '', 4)}
                   </text>
@@ -278,9 +262,9 @@ export function RangeVisualizer({
               y={52}
               width={railWidth - 96}
               height={28}
-              rx={4}
+              rx={6}
               fill="none"
-              stroke="rgba(159, 177, 200, 0.45)"
+              stroke="rgba(10, 10, 10, 0.25)"
               strokeDasharray="6 4"
               strokeWidth={1.5}
             />
@@ -294,186 +278,31 @@ export function RangeVisualizer({
                 y1={28}
                 x2={spotX}
                 y2={92}
-                stroke="#38BDF8"
+                stroke={spotColor}
                 strokeWidth={3}
                 strokeLinecap="round"
               />
-              <circle cx={spotX} cy={66} r={5} fill="#38BDF8" stroke="#0D131C" strokeWidth={2} />
+              <circle
+                cx={spotX}
+                cy={66}
+                r={6}
+                fill={spotColor}
+                stroke="#FFFFFF"
+                strokeWidth={2.5}
+              />
               <text
                 x={Math.max(76, Math.min(564, spotX))}
                 y={20}
                 textAnchor="middle"
-                fill="#38BDF8"
+                fill={spotColor}
                 fontSize="12"
                 fontWeight="700"
               >
-                Spot {pool.tick} ({formatUsdOrRatio(spotPrice, '', 4)})
+                Spot {formatUsdOrRatio(spotPrice, '', 4)}
               </text>
             </g>
           )}
         </svg>
-      </div>
-
-      <dl className="range-telemetry-grid">
-        <div className="telemetry-cell">
-          <dt>Vault Tick &amp; Price Bounds</dt>
-          <dd className="num">
-            {isInitialLoading ? (
-              <span className="skeleton" />
-            ) : !hasLoaded ? (
-              '—'
-            ) : isUninitialized ? (
-              'No active position'
-            ) : (
-              <>
-                [{vault.tickLower}, {vault.tickUpper}) (
-                {formatUsdOrRatio(leftBoundPrice, '', 4)} to{' '}
-                {formatUsdOrRatio(rightBoundPrice, '', 4)})
-              </>
-            )}
-          </dd>
-        </div>
-
-        <div className="telemetry-cell">
-          <dt>Active vs. Pool Liquidity</dt>
-          <dd className="num">
-            {isInitialLoading ? (
-              <span className="skeleton" />
-            ) : !hasLoaded ? (
-              '—'
-            ) : (
-              <>
-                {formatLiquidityCompact(vault.activeLiquidity)} /{' '}
-                {formatLiquidityCompact(pool.poolLiquidity)}
-              </>
-            )}
-          </dd>
-        </div>
-
-        <div className="telemetry-cell">
-          <dt>Vault Idle Balances</dt>
-          <dd className="num">
-            {isInitialLoading ? (
-              <span className="skeleton" />
-            ) : !hasLoaded ? (
-              '—'
-            ) : (
-              <span translate="no">
-                {formatTokenAmount(vault.idle0, 18, 4)} {vault.symbol0},{' '}
-                {formatTokenAmount(vault.idle1, 18, 4)} {vault.symbol1}
-              </span>
-            )}
-          </dd>
-        </div>
-
-        <div className="telemetry-cell">
-          <dt>Claimable Vault Hook Fees</dt>
-          <dd className="num">
-            {isInitialLoading ? (
-              <span className="skeleton" />
-            ) : !hasLoaded ? (
-              '—'
-            ) : (
-              <span translate="no">
-                {formatTokenAmount(hook.claimableVaultFees0, 18, 4)} {vault.symbol0},{' '}
-                {formatTokenAmount(hook.claimableVaultFees1, 18, 4)} {vault.symbol1}
-              </span>
-            )}
-          </dd>
-        </div>
-
-        <div className="telemetry-cell">
-          <dt>Claimable Curator Fees</dt>
-          <dd className="num">
-            {isInitialLoading ? (
-              <span className="skeleton" />
-            ) : !hasLoaded ? (
-              '—'
-            ) : (
-              <span translate="no">
-                {formatTokenAmount(hook.claimableCuratorFees0, 18, 4)} {vault.symbol0},{' '}
-                {formatTokenAmount(hook.claimableCuratorFees1, 18, 4)} {vault.symbol1}
-              </span>
-            )}
-          </dd>
-        </div>
-
-        <div className="telemetry-cell">
-          <dt>Last Sepolia Sync</dt>
-          <dd className="num">
-            {isInitialLoading ? (
-              <span className="skeleton" />
-            ) : !hasLoaded ? (
-              '—'
-            ) : (
-              <>
-                Block #{lastUpdatedBlock.toString()} ({formatTimestamp(lastUpdatedAt)})
-              </>
-            )}
-          </dd>
-        </div>
-      </dl>
-
-      <div className="disclosure-box" data-testid="total-assets-disclosure">
-        <strong>Accounting disclosure:</strong>{' '}
-        <span className="mono" style={{ fontSize: '0.82rem' }}>
-          totalAssets()
-        </span>{' '}
-        reports active position principal plus idle balances only; uncollected Uniswap v4 LP fees
-        and unclaimed <span translate="no">CuratorHook</span> vault fees (
-        <span className="num" translate="no">
-          {hasLoaded ? formatTokenAmount(hook.claimableVaultFees0, 18, 4) : '—'} {vault.symbol0}
-        </span>
-        ,{' '}
-        <span className="num" translate="no">
-          {hasLoaded ? formatTokenAmount(hook.claimableVaultFees1, 18, 4) : '—'} {vault.symbol1}
-        </span>
-        ) are accrued into vault reserves when <span className="mono">compound()</span>,{' '}
-        <span className="mono">deposit()</span>, <span className="mono">withdraw()</span>, or{' '}
-        <span className="mono">rebalance()</span> executes.
-      </div>
-
-      <div className="events-block">
-        <div className="events-header">
-          <h3 style={{ fontSize: '0.96rem' }}>Recent Pool &amp; Vault Activity</h3>
-          <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-            Bounded 2,000-block Sepolia lookback
-          </span>
-        </div>
-
-        <div data-testid="recent-events-list">
-          {visibleEvents.length === 0 ? (
-            <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-              No vault, hook, or pool events found within the latest 2,000 Sepolia blocks.
-            </p>
-          ) : (
-            <ul className="events-list">
-              {visibleEvents.map((evt) => (
-                <li key={evt.id} className="event-row">
-                  <div className="event-main">
-                    <span className="pill accent" style={{ minHeight: '26px', padding: '2px 10px' }}>
-                      {evt.kind}
-                    </span>
-                    <span className="num">{evt.summary}</span>
-                  </div>
-                  <div className="event-meta num">
-                    <span>Block #{evt.blockNumber.toString()}</span>
-                    <a
-                      href={getTxUrl(evt.txHash)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mono"
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                    >
-                      <span translate="no">{shortenAddress(evt.txHash, 4)}</span>
-                      <ExternalLink size={12} aria-hidden="true" />
-                    </a>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
       </div>
     </section>
   );
