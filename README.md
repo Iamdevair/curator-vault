@@ -28,6 +28,7 @@ Built for the **UHI11 Hookathon** — *Active Management and Curation* track.
 - [Security](#security)
 - [Project Structure](#project-structure)
 - [Tech Stack](#tech-stack)
+- [Partner Integrations](#partner-integrations)
 - [License](#license)
 
 ---
@@ -306,6 +307,12 @@ curator-vault/
 | Frontend | React 18, Vite, TypeScript, `viem` |
 | Testing | Forge (unit, fuzz, invariant), Vitest, Playwright |
 | Network | Ethereum Sepolia |
+
+---
+
+## Partner Integrations
+
+No partner integrations.
 
 ---
 
