@@ -122,11 +122,13 @@ export default function App() {
 
         <WalletGuardBanner wallet={wallet} state={state} onNavigateTab={handleSelectTab} />
 
-        <OverviewTelemetry
-          state={state}
-          priceInverted={priceInverted}
-          onTogglePriceInvert={() => setPriceInverted((prev) => !prev)}
-        />
+        {activeTab === 'vault' && (
+          <OverviewTelemetry
+            state={state}
+            priceInverted={priceInverted}
+            onTogglePriceInvert={() => setPriceInverted((prev) => !prev)}
+          />
+        )}
 
         <section
           role="tabpanel"

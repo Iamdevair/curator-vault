@@ -9,7 +9,6 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { SEPOLIA_CHAIN_ID } from '../contracts';
 import { useFocusTrap } from '../lib/focusTrap';
 import { formatTokenAmount, shortenAddress } from '../lib/format';
 import type { ProtocolState, RouteTab, WalletProviderOption, WalletState } from '../types';
@@ -26,7 +25,6 @@ const TAB_CONFIGS: readonly TabConfig[] = [
   { id: 'faucet', label: 'Faucet', group: 'primary' },
   { id: 'lp', label: 'Pool / LP', group: 'secondary' },
   { id: 'curator', label: 'Curator', group: 'secondary' },
-  { id: 'admin', label: 'Admin', group: 'secondary' },
 ];
 
 export interface HeaderProps {
@@ -141,7 +139,7 @@ export function Header({
             {isWrongNetwork ? (
               'Wrong Network'
             ) : (
-              <span translate="no">Sepolia {SEPOLIA_CHAIN_ID}</span>
+              <span translate="no">Sepolia</span>
             )}
           </span>
 

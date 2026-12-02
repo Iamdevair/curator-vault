@@ -1,28 +1,28 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Core 6-hex Precision Liquidity Instrument palette */
-  --bg-canvas: #0D131C;
-  --bg-surface: #141D2B;
-  --bg-well: #1B2638;
-  --text-primary: #F1F5F9;
-  --text-muted: #9FB1C8;
-  --accent-primary: #38BDF8;
-  --accent-hover: #7DD3FC;
+  /* Sky Blue / White / Light Blue / Black / Red palette */
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #F0F9FF;
+  --bg-well: #E0F2FE;
+  --text-primary: #0A0A0A;
+  --text-muted: #334155;
+  --accent-primary: #0EA5E9;
+  --accent-hover: #0284C7;
 
-  /* 3 semantic status hexes + 14% alpha tints */
-  --status-success: #34D399;
-  --status-warning: #FBBF24;
-  --status-danger: #FCA5A5;
+  /* Semantic status hexes (Sky Blue for active/in-range, Red for out-of-range/danger) */
+  --status-success: #0284C7;
+  --status-warning: #DC2626;
+  --status-danger: #DC2626;
 
-  --tint-accent: rgba(56, 189, 248, 0.14);
-  --tint-success: rgba(52, 211, 153, 0.14);
-  --tint-warning: rgba(251, 191, 36, 0.14);
-  --tint-danger: rgba(252, 165, 165, 0.14);
+  --tint-accent: rgba(14, 165, 233, 0.12);
+  --tint-success: rgba(14, 165, 233, 0.12);
+  --tint-warning: rgba(220, 38, 38, 0.08);
+  --tint-danger: rgba(220, 38, 38, 0.10);
 
-  /* Contrast-verified borders (>= 3:1 control borders, subtle structural dividers) */
-  --border-control: rgba(159, 177, 200, 0.58);
-  --border-hairline: rgba(159, 177, 200, 0.22);
+  /* Crisp structural borders on light canvas */
+  --border-control: rgba(14, 165, 233, 0.45);
+  --border-hairline: rgba(10, 10, 10, 0.12);
 
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -40,7 +40,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-padding-top: 84px;
   background-color: var(--bg-canvas);
 }
@@ -146,17 +146,24 @@ table td {
   top: 16px;
 }
 
-/* App Shell */
+/* App Shell — full-width responsive desktop frame */
 .app-shell {
-  max-width: 1160px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
   padding: 16px 16px calc(48px + env(safe-area-inset-bottom));
   overflow-x: clip;
 }
 
 @media (min-width: 640px) {
   .app-shell {
-    padding: 20px 24px calc(56px + env(safe-area-inset-bottom));
+    padding: 20px 32px calc(56px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 1280px) {
+  .app-shell {
+    padding: 24px 48px calc(64px + env(safe-area-inset-bottom));
   }
 }
 
@@ -338,16 +345,18 @@ table td {
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 140ms ease, opacity 140ms ease;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .btn:hover:not(:disabled) {
   border-color: var(--accent-primary);
   background: var(--bg-surface);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.14);
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(0);
 }
 
 .btn:disabled {
@@ -358,12 +367,13 @@ table td {
 .btn.primary {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
-  color: var(--bg-canvas);
+  color: #FFFFFF;
 }
 
 .btn.primary:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
 }
 
 .btn.success {
@@ -419,25 +429,25 @@ table td {
 .pill.success {
   background: var(--tint-success);
   color: var(--status-success);
-  border-color: rgba(52, 211, 153, 0.45);
+  border-color: rgba(14, 165, 233, 0.45);
 }
 
 .pill.warning {
   background: var(--tint-warning);
   color: var(--status-warning);
-  border-color: rgba(251, 191, 36, 0.45);
+  border-color: rgba(220, 38, 38, 0.4);
 }
 
 .pill.danger {
   background: var(--tint-danger);
   color: var(--status-danger);
-  border-color: rgba(252, 165, 165, 0.45);
+  border-color: rgba(220, 38, 38, 0.45);
 }
 
 .pill.accent {
   background: var(--tint-accent);
-  color: var(--accent-primary);
-  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--accent-hover);
+  border-color: rgba(14, 165, 233, 0.45);
 }
 
 /* Cards & Panels */
@@ -445,8 +455,13 @@ table td {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
-  padding: 18px;
+  padding: 20px;
   min-width: 0;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.card:hover {
+  border-color: var(--border-control);
 }
 
 .workspace-panel {
@@ -555,19 +570,19 @@ table td {
 
 .banner.success {
   background: var(--tint-success);
-  border-color: rgba(52, 211, 153, 0.45);
+  border-color: rgba(14, 165, 233, 0.4);
   color: var(--status-success);
 }
 
 .banner.warning {
   background: var(--tint-warning);
-  border-color: rgba(251, 191, 36, 0.45);
+  border-color: rgba(220, 38, 38, 0.35);
   color: var(--status-warning);
 }
 
 .banner.danger {
   background: var(--tint-danger);
-  border-color: rgba(252, 165, 165, 0.45);
+  border-color: rgba(220, 38, 38, 0.45);
   color: var(--status-danger);
 }
 
@@ -897,9 +912,9 @@ select.input:focus-visible {
   gap: 6px;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  background: #FFFFFF;
   border: 1px solid var(--border-control);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 32px rgba(10, 10, 10, 0.14);
 }
 
 .toast-card.success {
@@ -933,7 +948,7 @@ select.input:focus-visible {
   position: fixed;
   inset: 0;
   z-index: 140;
-  background: rgba(13, 19, 28, 0.72);
+  background: rgba(10, 10, 10, 0.42);
 }
 
 .drawer-panel {
@@ -946,7 +961,7 @@ select.input:focus-visible {
   max-height: 100dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--bg-surface);
+  background: #FFFFFF;
   border-left: 1px solid var(--border-control);
   padding: 20px;
   display: flex;
@@ -1001,7 +1016,7 @@ select.input:focus-visible {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(13, 19, 28, 0.78);
+  background: rgba(10, 10, 10, 0.45);
 }
 
 .modal-dialog {
@@ -1009,7 +1024,7 @@ select.input:focus-visible {
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--bg-surface);
+  background: #FFFFFF;
   border: 1px solid var(--border-control);
   border-radius: var(--radius-lg);
   padding: 20px;
