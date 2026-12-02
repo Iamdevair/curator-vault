@@ -7,6 +7,7 @@ import { WalletGuardBanner } from './components/WalletGuardBanner';
 import { AdminFeature } from './features/admin';
 import { CuratorFeature } from './features/curator';
 import { FaucetFeature } from './features/faucet';
+import { LandingPage } from './features/landing';
 import { LpFeature } from './features/lp';
 import { SwapFeature } from './features/swap';
 import { VaultFeature } from './features/vault';
@@ -15,21 +16,21 @@ import { useTxFlow } from './hooks/useTxFlow';
 import { useWallet } from './hooks/useWallet';
 import type { FeatureWorkspaceProps, RouteTab } from './types';
 
-const VALID_TABS = new Set<RouteTab>(['vault', 'swap', 'faucet', 'lp', 'curator', 'admin']);
+const VALID_TABS = new Set<RouteTab>(['home', 'vault', 'swap', 'faucet', 'lp', 'curator', 'admin']);
 
 export function resolveRouteTab(rawTab: string | null): RouteTab {
-  if (!rawTab) return 'vault';
+  if (!rawTab) return 'home';
   const normalized = rawTab.trim().toLowerCase();
   if (normalized === 'depositor') return 'vault';
   if (normalized === 'swapper') return 'swap';
   if (VALID_TABS.has(normalized as RouteTab)) {
     return normalized as RouteTab;
   }
-  return 'vault';
+  return 'home';
 }
 
 function getTabFromLocation(): RouteTab {
-  if (typeof window === 'undefined') return 'vault';
+  if (typeof window === 'undefined') return 'home';
   const params = new URLSearchParams(window.location.search);
   return resolveRouteTab(params.get('tab'));
 }
@@ -137,6 +138,7 @@ export default function App() {
           tabIndex={0}
           className="workspace-panel"
         >
+          {activeTab === 'home' && <LandingPage state={state} onNavigateTab={handleSelectTab} />}
           {activeTab === 'vault' && <VaultFeature {...featureProps} />}
           {activeTab === 'swap' && <SwapFeature {...featureProps} />}
           {activeTab === 'faucet' && <FaucetFeature {...featureProps} />}

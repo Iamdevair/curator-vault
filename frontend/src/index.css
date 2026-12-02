@@ -1388,3 +1388,336 @@ select.input:focus-visible {
   gap: 12px;
   min-width: 0;
 }
+
+
+/* Brand button reset */
+.brand-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Landing Page (Sky Blue / White / Light Blue / Black / Red)
+   ========================================================================== */
+.landing-page {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  padding: 12px 0 32px;
+}
+
+.landing-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: center;
+  padding: 28px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F0F9FF 100%);
+  border: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+@media (min-width: 960px) {
+  .landing-hero {
+    grid-template-columns: 1.05fr 1.15fr;
+    padding: 44px;
+    gap: 44px;
+  }
+}
+
+.landing-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.landing-live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(14, 165, 233, 0.35);
+  font-size: 0.84rem;
+  color: #0A0A0A;
+}
+
+.landing-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.landing-dot.sky {
+  background: #0EA5E9;
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.2);
+}
+
+.landing-dot.red {
+  background: #DC2626;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2);
+}
+
+.landing-headline {
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #0A0A0A;
+}
+
+.landing-subhead {
+  font-size: 1.05rem;
+  color: #334155;
+  max-width: 48ch;
+}
+
+.landing-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.landing-cta-primary {
+  padding: 12px 22px;
+  font-size: 0.95rem;
+}
+
+.landing-cta-secondary {
+  padding: 12px 20px;
+  font-size: 0.95rem;
+  background: #FFFFFF;
+}
+
+.landing-hero-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(10, 10, 10, 0.10);
+  box-shadow: 0 12px 32px rgba(14, 165, 233, 0.08);
+}
+
+.sim-toggle-bar {
+  display: inline-flex;
+  align-self: center;
+  padding: 4px;
+  border-radius: 999px;
+  background: #F0F9FF;
+  border: 1px solid rgba(14, 165, 233, 0.25);
+  gap: 4px;
+}
+
+.sim-toggle-btn {
+  border: none;
+  background: transparent;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.sim-toggle-btn.active-sky {
+  background: #0EA5E9;
+  color: #FFFFFF;
+}
+
+.sim-toggle-btn.active-red {
+  background: #DC2626;
+  color: #FFFFFF;
+}
+
+.landing-svg,
+.mini-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.landing-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.landing-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.landing-section-head h3 {
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #0A0A0A;
+}
+
+.landing-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.landing-tag.red {
+  background: rgba(220, 38, 38, 0.10);
+  color: #DC2626;
+}
+
+.landing-tag.sky {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0284C7;
+}
+
+.landing-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .landing-compare-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.landing-visual-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.landing-visual-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(220, 38, 38, 0.08);
+}
+
+.landing-visual-card h4,
+.landing-pillar-card h4 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0A0A0A;
+}
+
+.landing-pillars-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 640px) {
+  .landing-pillars-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .landing-pillars-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.landing-pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: 16px;
+  background: #F0F9FF;
+  border: 1px solid rgba(14, 165, 233, 0.25);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.landing-pillar-card:hover {
+  border-color: #0EA5E9;
+  box-shadow: 0 12px 26px rgba(14, 165, 233, 0.12);
+}
+
+.landing-pillar-card p {
+  font-size: 0.9rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.landing-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+
+.landing-card-icon.sky {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0284C7;
+}
+
+.landing-card-icon.red {
+  background: rgba(220, 38, 38, 0.12);
+  color: #DC2626;
+}
+
+.landing-card-icon.black {
+  background: rgba(10, 10, 10, 0.08);
+  color: #0A0A0A;
+}
+
+.pillar-metric {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.pillar-metric.sky {
+  color: #0284C7;
+}
+
+.pillar-metric.red {
+  color: #DC2626;
+}
+
+.pillar-metric.black {
+  color: #0A0A0A;
+}
+
+.landing-footer-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 32px;
+  border-radius: 18px;
+  background: #E0F2FE;
+  border: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+.landing-footer-cta h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #0A0A0A;
+  margin-bottom: 4px;
+}
+
+.landing-footer-cta p {
+  color: #334155;
+  font-size: 0.94rem;
+}

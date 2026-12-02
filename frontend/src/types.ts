@@ -1,6 +1,6 @@
 import type { PublicClient, WalletClient } from 'viem';
 
-export type RouteTab = 'vault' | 'swap' | 'lp' | 'curator' | 'admin' | 'faucet';
+export type RouteTab = 'home' | 'vault' | 'swap' | 'lp' | 'curator' | 'admin' | 'faucet';
 
 export type EventKind =
   | 'Deposited'

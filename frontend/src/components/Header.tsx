@@ -20,6 +20,7 @@ interface TabConfig {
 }
 
 const TAB_CONFIGS: readonly TabConfig[] = [
+  { id: 'home', label: 'Home', group: 'primary' },
   { id: 'vault', label: 'Vault', group: 'primary' },
   { id: 'swap', label: 'Swap', group: 'primary' },
   { id: 'faucet', label: 'Faucet', group: 'primary' },
@@ -119,7 +120,12 @@ export function Header({
   return (
     <header className="site-header">
       <div className="header-top-row">
-        <div className="brand">
+        <button
+          type="button"
+          className="brand brand-btn"
+          onClick={() => onSelectTab('home')}
+          aria-label="Go to CuratorVault Home"
+        >
           <div className="brand-badge">
             <ShieldCheck size={20} aria-hidden="true" />
           </div>
@@ -129,7 +135,7 @@ export function Header({
             </h1>
             <p className="brand-subtitle">Uniswap v4 Active Liquidity Vault</p>
           </div>
-        </div>
+        </button>
 
         <div className="header-controls">
           <span
